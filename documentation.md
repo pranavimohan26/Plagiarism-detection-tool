@@ -1,0 +1,83 @@
+# Project Documentation: Plagiarism Detection Tool Prototype
+**Author**: Antigravity Assistant
+**Algorithm**: Longest Common Subsequence (LCS) - Dynamic Programming
+
+---
+
+## 1. Problem Statement
+In academic, professional, and creative fields, the integrity of original content is paramount. However, manual verification of text for similarity or plagiarism is time-consuming, subjective, and prone to human error. With the vast amount of digital content available, there is a critical need for an automated, efficient, and user-friendly system that can detect structural similarities between two documents accurately. Traditional "keyword-based" searches often fail to detect rephrased or rearranged text, necessitating an algorithmic approach that focuses on the sequence of content.
+
+---
+
+## 2. Abstract
+This prototype presents a modern, web-based **Plagiarism Detection Tool** built using the React framework and Vite. The core of the application is powered by the **Longest Common Subsequence (LCS)** algorithm implemented via **Dynamic Programming (DP)**. The tool allows users to input or upload text documents and provides a similarity score based on the Sørensen–Dice coefficient. The prototype features a "concise and aesthetic" user interface with real-time feedback, enabling users to identify shared vocabulary and structural overlaps instantly.
+
+---
+
+## 3. Objective
+- **Automated Detection**: To provide a reliable system for calculating the similarity percentage between two source texts.
+- **Algorithmic Accuracy**: To implement a robust DP-based LCS algorithm that identifies the longest common word sequences regardless of minor deletions or insertions.
+- **User Experience**: To deliver a professional, aesthetic UI with Dark/Light mode and real-time visualization of results.
+- **Efficiency**: To ensure the analysis runs locally (client-side) for privacy and speed.
+
+---
+
+## 4. Algorithm Used: Dynamic Programming (LCS)
+The application utilizes **Dynamic Programming** to solve the Longest Common Subsequence problem. LCS finds the longest sequence that appears in both strings in the same order but not necessarily contiguously.
+
+### Steps in Dynamic Programming:
+Dynamic Programming solves complex problems by breaking them down into simpler, overlapping subproblems.
+
+1.  **Optimal Substructure**: A problem has optimal substructure if an optimal solution to the original problem contains optimal solutions to its subproblems. For LCS, if the last characters match, the LCS is `1 + LCS(rest of strings)`. If they don't, it’s the maximum of `LCS(String1, String2-1)` and `LCS(String1-1, String2)`.
+2.  **Overlapping Subproblems**: The same subproblems are solved multiple times. DP stores these results in a table (memoization or tabulation) to avoid redundant calculations.
+3.  **The Tabulation Process (Bottom-Up)**:
+    *   **Initialization**: Create a 2D table `L` of size `(m+1) x (n+1)` where `m` and `n` are lengths of the tokenized documents.
+    *   **Iteration**:
+        *   If the tokens match (`D1[i] == D2[j]`), then `L[i][j] = L[i-1][j-1] + 1`.
+        *   If they don't match, then `L[i][j] = max(L[i-1][j], L[i][j-1])`.
+    *   **Space Optimization**: In this prototype, we only keep the current and previous rows of the table to reduce memory usage from $O(m \times n)$ to **$O(min(m, n))$**.
+
+---
+
+## 5. Program (Core Logic)
+The core logic is implemented in JavaScript. Below is the primary algorithm function:
+
+```javascript
+// src/utils/plagiarism.js
+export const lcsLength = (tokens1, tokens2) => {
+    const m = tokens1.length;
+    const n = tokens2.length;
+    if (m === 0 || n === 0) return 0;
+
+    // Space optimisation: keep only two rows
+    let prev = new Array(n + 1).fill(0);
+    let curr = new Array(n + 1).fill(0);
+
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            if (tokens1[i - 1] === tokens2[j - 1]) {
+                curr[j] = prev[j - 1] + 1;
+            } else {
+                curr[j] = Math.max(prev[j], curr[j - 1]);
+            }
+        }
+        prev = [...curr]; // Store current row as previous for next iteration
+        curr.fill(0);     // Reset current row
+    }
+    return prev[n]; // The last cell contains the LCS length
+};
+```
+
+---
+
+## 6. Output
+The tool provides a multi-layered output designed to be professional and informative:
+
+1.  **Similarity Percentage**: A large, gradient-colored percentage score (e.g., `66.67%`) calculated as `(2 * LCS) / (len1 + len2) * 100`.
+2.  **Verdict Badge**: A glowing glass badge indicating the level of plagiarism (`🔴 HIGH`, `🟠 MODERATE`, or `🟢 LOW`).
+3.  **Animated Progress Bar**: A visual representation of similarity that fills smoothly upon detection.
+4.  **Statistical Summary**: Display of LCS word count and individual document word counts.
+5.  **Matching Words Grid**: A collection of "Ghost Tags" showing the specific vocabulary shared between the documents.
+
+---
+*Generated by Antigravity AI Assistant.*
